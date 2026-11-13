@@ -33,3 +33,14 @@ from(
 select row_number() over(order by OrderID) UniqueID,
 *
 from salesDB.Sales.OrdersArchive
+
+--Identity duplicate rows in the table order archive 
+--and reture a clean result without any duplicate
+
+select*
+from(
+select
+row_number() over(partition by OrderID order by CreationTime desc) rn,
+*
+from SalesDB.Sales.OrdersArchive
+)t where rn = 1
