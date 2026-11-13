@@ -27,3 +27,9 @@ from(
 	from SalesDB.Sales.Orders
 	group by CustomerID
 )t where RankCustomers <= 2
+
+--Assign unique ids to the rows of orders archive 
+
+select row_number() over(order by OrderID) UniqueID,
+*
+from salesDB.Sales.OrdersArchive
