@@ -44,3 +44,28 @@ row_number() over(partition by OrderID order by CreationTime desc) rn,
 *
 from SalesDB.Sales.OrdersArchive
 )t where rn = 1
+
+--NTILE
+
+select
+OrderID,
+Sales,
+ntile(1) over(order by Sales desc) OneBucket,
+ntile(2) over(order by Sales desc) TwoBucket,
+ntile(3) over(order by Sales desc) ThreeBucket,
+ntile(4) over(order by Sales desc) FourBucket
+from SalesDB.Sales.Orders
+
+--Segement all orders into 3 categories high,medium and low sales.
+
+select*,
+case
+	when Categories = 1 then 'High'
+	when Categories = 2 then 'Medium'
+	when Categories = 3 then 'Low'
+end SalesStatus
+from(
+select OrderID,Sales,
+ntile(3) over(order by Sales desc) Categories
+from SalesDB.Sales.Orders
+)t
