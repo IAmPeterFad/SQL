@@ -69,3 +69,12 @@ select OrderID,Sales,
 ntile(3) over(order by Sales desc) Categories
 from SalesDB.Sales.Orders
 )t
+
+--In order to export the data, divide the orders into two groups
+
+select* 
+from (
+select*,
+ntile(2) over(order by OrderID ) as Cellgroup
+from SalesDB.Sales.Orders
+)t where Cellgroup = 1
