@@ -78,3 +78,17 @@ select*,
 ntile(2) over(order by OrderID ) as Cellgroup
 from SalesDB.Sales.Orders
 )t where Cellgroup = 1
+
+--Percentage Window Functions
+--Find the products that fall within the highest 40% of the prices.
+
+select*,
+concat(DistRank * 100, '%') DistRankPerc
+from(
+select
+Product,
+Price,
+cume_dist() over(order by Price desc) DistRank,
+percent_rank() over(order by Price desc) PerRank
+from SalesDB.Sales.Products
+)t where DistRank <= 0.4
