@@ -129,3 +129,18 @@ from (
 	from SalesDB.Sales.Orders
 )t
 group by CustomerID
+
+--First_value and Last_value
+--Find the lowest and highest sales for each product
+--Find the difference in sales between the current and the lowest sales
+
+select
+OrderID,
+ProductID,
+Sales,
+first_value(Sales) over(partition by ProductID order by Sales) LowestSales,
+last_value(Sales) over(partition by ProductID order by Sales 
+rows between current row and unbounded following) HighestSales,
+first_value(Sales) over(partition by ProductID order by Sales desc) HighestSales2,
+Sales - first_value(Sales) over(partition by ProductID order by Sales) as SalesDifference
+from SalesDB.Sales.Orders
