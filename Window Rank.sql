@@ -92,3 +92,40 @@ cume_dist() over(order by Price desc) DistRank,
 percent_rank() over(order by Price desc) PerRank
 from SalesDB.Sales.Products
 )t where DistRank <= 0.4
+
+--Value Functions
+
+--Analyze the month-over-month(MoM) Performance by finding the percentage
+--change in sales between the current and prevoius month.
+
+select*,
+MonthSales - PreviousMonth as MoM_Change,
+Round(cast((MonthSales - PreviousMonth)as float) / PreviousMonth * 100, 1) MoM_Per
+from(
+select
+month(OrderDate) OrderMonth,
+sum(Sales)  MonthSales,
+lag(sum(Sales)) over(order by month(OrderDate)) PreviousMonth,
+lead(sum(Sales)) over(order by month(OrderDate)) NextMonth
+from SalesDB.Sales.Orders
+group by month(OrderDate)
+)t 
+
+--Analyze customer loyalty by ranking customers
+--Based on the average numbers of days between orders
+
+select
+CustomerID,
+avg(DaysUntilNextOrder) AvgDays,
+rank() over(order by coalesce(avg(DaysUntilNextOrder),9999999)) RankAvg
+from ( 
+	select
+	OrderID,
+	CustomerID,
+	OrderDate,
+	lead(OrderDate) over(partition by CustomerID order by OrderDate) NextDate,
+	datediff(day,OrderDate,lead(OrderDate) 
+	over(partition by CustomerID order by OrderDate)) DaysUntilNextOrder
+	from SalesDB.Sales.Orders
+)t
+group by CustomerID
