@@ -17,3 +17,23 @@ from(
 	avg(Price) over() as AvgPrice
 	from SalesDB.Sales.Products)t
 where Price > AvgPrice
+
+--Find the customer based on their total amount of sales
+
+select*
+from(
+	select 
+	CustomerID,
+	sum(Sales) over(partition by CustomerID) TotalSales
+	from SalesDB.Sales.Orders
+)t Order by TotalSales desc;
+
+
+select*,
+rank() over(order by TotalSales desc) Rank
+from(
+select
+CustomerID,
+sum(Sales) TotalSales
+from SalesDB.Sales.Orders
+group by CustomerID)t
