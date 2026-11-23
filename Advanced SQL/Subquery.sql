@@ -37,3 +37,13 @@ CustomerID,
 sum(Sales) TotalSales
 from SalesDB.Sales.Orders
 group by CustomerID)t
+
+--Select Subquery
+--Shows the productIDs,names,prices and total numbers of orders
+
+select 
+	ProductID,
+	Product,
+	Price,
+	(select count(*) from SalesDB.Sales.Orders) TotalOrders
+from SalesDB.Sales.Products
