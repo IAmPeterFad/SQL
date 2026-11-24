@@ -68,3 +68,14 @@ left join(
 	count(*) over(partition by CustomerID) TotalOrders
 	from SalesDB.Sales.Orders) o
 on c.CustomerID = o.CustomerID
+
+--Where Subquery
+--Find the products that have a price higher than the average prices of all products
+
+select 
+ProductID,
+Price,
+(select avg(Price) from SalesDB.Sales.Products) AvgPrice
+from SalesDB.Sales.Products
+where Price >
+(select avg(Price) from SalesDB.Sales.Products)
