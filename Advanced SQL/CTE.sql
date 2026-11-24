@@ -20,6 +20,28 @@ select
 from SalesDB.Sales.Orders
 group by CustomerID
 )
+--#STEP3: Rank customers based on total sales per customers
+, CTE_RankCustomers as 
+(
+select 
+CustomerID,
+TotalSales,
+rank() over(order by TotalSales desc) as CustomerRank
+from CTE_Totalsales
+)
+--#STEP4: Segement customers based on their total sales
+, CTE_SegmentCustomers as
+(
+select 
+CustomerID,
+case
+	when TotalSales > 100 then 'High'
+	when TotalSales > 80 then 'Medium'
+	else 'Low'
+end CustomerSegments
+from CTE_Totalsales
+)
+
 
 --Main Query
 select
@@ -27,9 +49,15 @@ c.CustomerID,
 c.FirstName,
 c.LastName,
 cts.TotalSales,
-clo.LastOrderDate
+clo.LastOrderDate,
+ccr.CustomerRank,
+ccs.CustomerSegments
 from SalesDB.Sales.Customers c
 left join CTE_Totalsales cts
 on cts.CustomerID = c.CustomerID
 left join CTE_LastOrderDate clo
 on clo.CustomerID = c.CustomerID
+left join CTE_RankCustomers ccr
+on ccr.CustomerID = c.CustomerID
+left join CTE_SegmentCustomers ccs
+on ccs.CustomerID = c.CustomerID
