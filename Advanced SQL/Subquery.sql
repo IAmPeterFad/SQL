@@ -130,3 +130,44 @@ where Gender = 'F' and Salary > all
 	(select Salary
 	from SalesDB.Sales.Employees
 	where Gender = 'M')
+
+--Show all customers details and find the total orders of each customers
+
+select*
+from SalesDB.Sales.Customers c
+left join (
+select
+CustomerID,
+count(*) TotalOrders
+from SalesDB.Sales.Orders 
+group by CustomerID) o
+on c.CustomerID = o.CustomerID
+
+--correlated subquery
+--Show all customers details and find the total orders of each customers
+
+select*,
+(select count(*) from SalesDB.Sales.Orders o where o.CustomerID = c.CustomerID) TotalSales
+from SalesDB.Sales.Customers c
+
+--Exists
+--Show the order details of customers in Germany
+
+select*
+from SalesDB.Sales.Orders o
+where exists (
+			select 1
+			from SalesDB.Sales.Customers c
+			where Country = 'Germany'
+			and o.CustomerID = c.CustomerID)
+
+--Show the order details of customers in Germany
+
+select*
+from SalesDB.Sales.Orders o
+where not exists (
+			select 1
+			from SalesDB.Sales.Customers c
+			where Country = 'Germany'
+			and o.CustomerID = c.CustomerID)
+
