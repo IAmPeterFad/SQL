@@ -116,3 +116,17 @@ where Gender = 'F' and Salary > any
 	from SalesDB.Sales.Employees
 	where Gender = 'M')
 
+--All Operator in where subquery
+--Find females employees whose saleries are greater than 
+--the saleries of all male employees
+
+select
+EmployeeID,
+FirstName,
+Gender,
+Salary
+from SalesDB.Sales.Employees
+where Gender = 'F' and Salary > all 
+	(select Salary
+	from SalesDB.Sales.Employees
+	where Gender = 'M')
