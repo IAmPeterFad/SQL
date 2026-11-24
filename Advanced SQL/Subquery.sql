@@ -101,3 +101,18 @@ where o.CustomerID in
 	(select CustomerID
 	from SalesDB.Sales.Customers c
 	where country != 'Germany')
+
+--Any Operator in where subquery
+--Find females employees whose saleries are greater than any male employees
+
+select
+EmployeeID,
+FirstName,
+Gender,
+Salary
+from SalesDB.Sales.Employees
+where Gender = 'F' and Salary > any 
+	(select Salary
+	from SalesDB.Sales.Employees
+	where Gender = 'M')
+
