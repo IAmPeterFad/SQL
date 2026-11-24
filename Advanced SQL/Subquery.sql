@@ -79,3 +79,25 @@ Price,
 from SalesDB.Sales.Products
 where Price >
 (select avg(Price) from SalesDB.Sales.Products)
+
+--IN Operator
+--Show the details of orders made by customers in Germany
+
+select CustomerID,Country
+from SalesDB.Sales.Customers
+
+select *
+from SalesDB.Sales.Orders o
+where o.CustomerID in 
+	(select CustomerID
+	from SalesDB.Sales.Customers c
+	where country = 'Germany')
+
+--Show the details of orders made by customers who are not Germany
+
+select *
+from SalesDB.Sales.Orders o
+where o.CustomerID in 
+	(select CustomerID
+	from SalesDB.Sales.Customers c
+	where country != 'Germany')
