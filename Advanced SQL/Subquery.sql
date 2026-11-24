@@ -47,3 +47,24 @@ select
 	Price,
 	(select count(*) from SalesDB.Sales.Orders) TotalOrders
 from SalesDB.Sales.Products
+
+--Join Subquery
+--Show all customers details and find the total orders for each customers.
+
+select c.*,o.TotalOrders
+from SalesDB.Sales.Customers c
+left join(
+	select CustomerID,
+	count(*) TotalOrders
+	from SalesDB.Sales.Orders
+	group by CustomerID) o
+on c.CustomerID = o.CustomerID
+
+
+select distinct c.*,o.TotalOrders
+from SalesDB.Sales.Customers c
+left join(
+	select CustomerID,OrderID,
+	count(*) over(partition by CustomerID) TotalOrders
+	from SalesDB.Sales.Orders) o
+on c.CustomerID = o.CustomerID
