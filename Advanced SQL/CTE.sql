@@ -61,3 +61,18 @@ left join CTE_RankCustomers ccr
 on ccr.CustomerID = c.CustomerID
 left join CTE_SegmentCustomers ccs
 on ccs.CustomerID = c.CustomerID
+
+--Recursive CTE
+--Generate a sequence of numbers from 1 to 20
+
+with series as (
+select
+1 as Number
+union all
+select
+Number + 1
+from series
+where Number < 20
+)
+
+select* from series
