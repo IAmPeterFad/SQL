@@ -1,5 +1,4 @@
 --Views
---Find the runing total sales for each month
 
 Create view V_MontlySummary as (
 
@@ -13,3 +12,11 @@ Create view V_MontlySummary as (
 )
 
 --select* from V_MontlySummary
+
+--Find the runing total sales for each month
+
+/*select
+OrderMonth,
+TotalSales,
+sum(TotalSales) over(order by OrderMonth) RunningTotal
+from V_MontlySummary*/
