@@ -11,3 +11,12 @@ select
 into Sales.MonthlyOrders
 from SalesDB.Sales.Orders
 group by datename(month, OrderDate)
+
+--Temp Database
+
+select*
+into Sales.OrderTest
+from #Orders
+
+delete from #Orders
+where OrderStatus = 'Delivered'
