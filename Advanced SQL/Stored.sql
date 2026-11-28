@@ -7,11 +7,27 @@ alter procedure GetCustomersSummary
 @Country nvarchar(50) = 'USA' as 
 
 begin
+
+declare @TotalCustomers int, @AvgScore float;
+
 	select
-	count(*) TotalCustomers,
-	avg(Score) AvgScore
+	@TotalCustomers = count(*),
+	@AvgScore = avg(Score)
 	from Sales.Customers
-	where Country = @Country
+	where Country = @Country;
+
+	print 'Total Customers from ' + @Country + ':' + cast(@TotalCustomers as nvarchar)
+	print 'Average Scores from ' + @Country + ':' + cast(@AvgScore as nvarchar)
+
+	--Find the total numbers of orders and sales
+
+	select
+	count(OrderID) TotalOrders, 
+	sum(Sales) TotalSales
+	from Sales.Orders o
+	join Sales.Customers c
+	on o.CustomerID = c.CustomerID
+	where c.Country = @Country;
 end
 
 exec GetCustomersSummary
