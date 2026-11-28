@@ -9,7 +9,23 @@ alter procedure GetCustomersSummary
 begin
 
 declare @TotalCustomers int, @AvgScore float;
+--Prepared and clean up data
 
+if exists (select 1 from Sales.Customers where Score is null and Country = @Country)
+begin
+	print ('Updating Null Score to 0 ')
+	update Sales.Customers
+	set Score = 0
+	where Score is null and Country = @Country
+end
+
+else
+begin
+	print('No Null scores found')
+end
+
+
+--Generating Reports
 	select
 	@TotalCustomers = count(*),
 	@AvgScore = avg(Score)
