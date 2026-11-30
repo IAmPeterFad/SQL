@@ -32,3 +32,13 @@ where Country = 'USA' and Score > 500
 
 create index idx_DBCustomers_CountryScore 
 on Sales.DBCustomers (Country,Score)
+
+--Columnstore Index
+
+create clustered columnstore index idx_DBCustomers_CS
+on Sales.DBCustomers
+
+drop index idx_DBCustomers_CS on Sales.DBCustomers
+
+create nonclustered columnstore index idx_DBCustomers_CS_FirstName
+on Sales.DBCustomers (FirstName)
