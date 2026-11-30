@@ -1,5 +1,7 @@
 --Index
 
+--Clustered and Non-Clustered Index
+
 select*
 into Sales.DBCustomers
 from Sales.Customers
@@ -23,3 +25,10 @@ where FirstName = 'Anna'
 
 create index idx_DBCustomers_FirstName
 on Sales.DBCustomers (FirstName)
+
+select*
+from Sales.DBCustomers
+where Country = 'USA' and Score > 500
+
+create index idx_DBCustomers_CountryScore 
+on Sales.DBCustomers (Country,Score)
