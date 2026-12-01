@@ -42,3 +42,13 @@ drop index idx_DBCustomers_CS on Sales.DBCustomers
 
 create nonclustered columnstore index idx_DBCustomers_CS_FirstName
 on Sales.DBCustomers (FirstName)
+
+--Unique index
+
+select* from Sales.Products
+
+create unique nonclustered index idx_Products_Product
+on Sales.Products (Product)
+
+insert into Sales.Products (ProductID,Product) 
+values ('106', 'Caps')
