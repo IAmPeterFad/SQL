@@ -52,3 +52,12 @@ on Sales.Products (Product)
 
 insert into Sales.Products (ProductID,Product) 
 values ('106', 'Caps')
+
+--Filter Index
+
+select* from Sales.Customers
+where Country = 'USA'
+
+create nonclustered index idx_Customers_Country
+on Sales.Customers (Country)
+where Country = 'USA'
