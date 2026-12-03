@@ -177,3 +177,104 @@ from Sales.Customers c
 inner join	(select OrderID,CustomerID from Sales.Orders where OrderStatus = 'Delivered')o
 on c.CustomerID = o.CustomerID
 
+-- ==================================================================================
+-- Tip 12: Aggregate Before Joining (Big Tables)
+-- ==================================================================================
+
+--Best Practice for small and medium tables
+--Grouping and Joining
+select c.CustomerID, c.FirstName, count(OrderID) as OrderCount
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+group by c.CustomerID, c.FirstName
+
+--Best Practice for big tables
+--Pre aggregated subquery
+select c.CustomerID,c.FirstName,o.OrderCount
+from Sales.Customers c
+inner join(
+	select CustomerID, count(OrderID) as OrderCount
+	from Sales.Orders
+	group by CustomerID
+) o
+on c.CustomerID = o.CustomerID
+
+--Bad Practice
+--Correlated Subquery
+select
+	c.CustomerID,
+	c.FirstName,
+	(select count(OrderID)
+	from Sales.Orders o
+	where c.CustomerID = o.CustomerID) as OrderCount
+from Sales.Customers c
+
+-- ==================================================================================
+-- Tip 13: Use UNION Instead of OR in joins
+-- ==================================================================================
+
+--Bad Practice
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+or c.CustomerID = o.SalesPersonID
+
+--Best Practice
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+union
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.SalesPersonID
+
+-- ==================================================================================
+-- Tip 14: Check for Nested Loops and use SQL HINTS
+-- ==================================================================================
+
+--Bad Practice
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+
+--Best Practice
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+option (hash join)
+
+-- ==================================================================================
+-- Tip 15: Use UNION ALL instead of using UNION | Duplicates are acceptable
+-- ==================================================================================
+
+select CustomerID from Sales.Orders
+union
+select CustomerID from Sales.OrdersArchive
+
+--Best Practice
+select CustomerID from Sales.Orders
+union all
+select CustomerID from Sales.OrdersArchive
+
+-- ========================================================================================
+-- Tip 15: Use UNION ALL + Distinct instead of using UNION | Duplicates are not acceptable
+-- ========================================================================================
+
+--Bad Practice
+select CustomerID from Sales.Orders
+union
+select CustomerID from Sales.OrdersArchive
+
+--Best Practice
+select distinct CustomerID
+from (
+select CustomerID from Sales.Orders
+union all
+select CustomerID from Sales.OrdersArchive
+) as CombinedData
