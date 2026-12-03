@@ -121,6 +121,59 @@ on c.CustomerID = o.CustomerID
 
 --Worst Performance
 
-select c.FirstName,o.OrderID from Sales.Customers c
+/*select c.FirstName,o.OrderID from Sales.Customers c
 outer join Sales.Orders o
+on c.CustomerID = o.CustomerID */
+
+-- ==================================================================================
+-- Tip 9: Use Explicit join instead of implicit join 
+-- ==================================================================================
+
+--Bad Practice
+select o.OrderID,c.FirstName
+from Sales.Customers c, Sales.Orders o
+where c.CustomerID = o.CustomerID
+
+--Good Practice
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
 on c.CustomerID = o.CustomerID
+
+-- ==================================================================================
+-- Tip 10: Make sure to index the columns used in the ON clause
+-- ==================================================================================
+
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+
+create nonclustered index ix_Orders_CustomerID
+on Sales.Orders (CustomerID)
+
+-- ==================================================================================
+-- Tip 11: Filter before joining (BIG TABLES) 
+-- ==================================================================================
+
+-- Filter after join (Where)
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+where o.OrderStatus = 'Delivered'
+
+-- Filter during join (on)
+select o.OrderID, c.FirstName
+from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+and o.OrderStatus = 'Delivered'
+
+-- Filter before join (Subquery)
+
+select c.FirstName,o.OrderID
+from Sales.Customers c
+inner join	(select OrderID,CustomerID from Sales.Orders where OrderStatus = 'Delivered')o
+on c.CustomerID = o.CustomerID
+
