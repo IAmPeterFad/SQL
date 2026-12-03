@@ -74,3 +74,53 @@ where year(OrderDate) = 2025
 --Good Practice
 select* from Sales.Orders
 where OrderDate between '2025-01-01' and '2025-12-31'
+
+-- ==================================================================================
+-- Tip 6: Avoid leading wildcards as they prevent index usage
+-- ==================================================================================
+
+--Bad Practice
+select* from Sales.Customers
+where LastName like '%Gold%'
+
+--Good Practice
+select* from Sales.Customers
+where LastName like 'Gold%'
+
+-- ==================================================================================
+-- Tip 7: Use IN instead of mutiple OR 
+-- ==================================================================================
+
+--Bad Practice
+select* from Sales.Orders
+where CustomerID = 1 or CustomerID = 2 or CustomerID = 3
+
+--Good Practice
+select* from Sales.Orders
+where CustomerID in (1,2,3)
+
+-- ==================================================================================
+-- Tip 8: Understand The Speed of JOINS and use INNER JOIN when possible
+-- ==================================================================================
+
+--Best Performance
+
+select c.FirstName,o.OrderID from Sales.Customers c
+inner join Sales.Orders o
+on c.CustomerID = o.CustomerID
+
+--Slightly Slower Performance
+
+select c.FirstName,o.OrderID from Sales.Customers c
+right join Sales.Orders o
+on c.CustomerID = o.CustomerID
+
+select c.FirstName,o.OrderID from Sales.Customers c
+left join Sales.Orders o
+on c.CustomerID = o.CustomerID
+
+--Worst Performance
+
+select c.FirstName,o.OrderID from Sales.Customers c
+outer join Sales.Orders o
+on c.CustomerID = o.CustomerID
