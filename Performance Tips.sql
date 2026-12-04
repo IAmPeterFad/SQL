@@ -278,3 +278,50 @@ select CustomerID from Sales.Orders
 union all
 select CustomerID from Sales.OrdersArchive
 ) as CombinedData
+
+--Aggregate Functions
+-- ========================================================================================
+-- Tip 16: Use Columnstore index for Aggregations on Large Tables
+-- ========================================================================================
+
+select CustomerID, count(OrderID) as OrderCount
+from Sales.Orders
+group by CustomerID
+
+create clustered columnstore index idx_Orders_Columnstore on Sales.Orders
+
+-- ========================================================================================
+-- Tip 17: Pre-Aggregate Data and store it in new Table for reporting
+-- ========================================================================================
+
+select month(OrderDate) OrderMonth, sum(Sales) TotalSales
+into Sales.SalesSummary
+from Sales.Orders
+group by month(OrderDate)
+
+select OrderMonth,TotalSales
+from Sales.SalesSummary
+
+-- ========================================================================================
+-- Tip 18: Avoid Redundant logic in your query
+-- ========================================================================================
+
+--Bad Practice
+select EmployeeID,FirstName, 'Above Average' Status
+from Sales.Employees
+where Salary > (select avg(Salary) from Sales.Employees)
+union all
+select EmployeeID,FirstName, 'Below Average' Status
+from Sales.Employees
+where Salary < (select avg(Salary) from Sales.Employees)
+
+--Good Practice
+select 
+EmployeeID,
+FirstName,
+case
+	when Salary > avg(Salary) over() then 'Above Average'
+	when Salary < avg(Salary) over() then 'Below Average'
+	else 'Average'
+end as Status
+from Sales.Employees
