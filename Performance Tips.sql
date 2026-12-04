@@ -325,3 +325,19 @@ case
 	else 'Average'
 end as Status
 from Sales.Employees
+
+--Best Practices for DDL
+--Creating Tables
+
+create table CustomersInfo (
+	CustomerID int primary key clustered,
+	FirstName Varchar(50) not null,
+	LastName varchar(50) not null,
+	Country varchar(50) not null,
+	TotalPurchase float,
+	Score int,
+	Birthday date,
+	EmployeeID int,
+	constraint FK_CustomersInfo_EmployeeID foreign key (EmployeeID)
+		references Sales.Employees(EmployeeID)
+)
