@@ -77,3 +77,4 @@ end) TotalOrdersHighSales,
 count(*) TotalOrders
 from SalesDB.Sales.Orders
 group by CustomerID
+
